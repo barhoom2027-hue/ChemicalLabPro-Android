@@ -2,45 +2,195 @@ package com.chemicallabpro;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.content.ContentValues;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.*;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 public class MainActivity extends Activity {
-    private final int navy = Color.rgb(18, 43, 68);
-    private final int teal = Color.rgb(0, 126, 132);
+    private final int navy=Color.rgb(17,43,68), teal=Color.rgb(0,126,132), ink=Color.rgb(35,49,62);
+    private final int bg=Color.rgb(244,247,250), muted=Color.rgb(103,119,135);
+    private LabDb db;
+    private LinearLayout page;
+
     @Override public void onCreate(Bundle state) {
-        super.onCreate(state); getWindow().setStatusBarColor(navy); showHome();
+        super.onCreate(state);
+        getWindow().setStatusBarColor(navy);
+        getWindow().setNavigationBarColor(Color.rgb(235,239,243));
+        db=new LabDb();
+        showHome();
     }
-    private TextView text(String value, int size, int color, boolean bold) {
-        TextView t = new TextView(this); t.setText(value); t.setTextSize(size); t.setTextColor(color);
-        if (bold) t.setTypeface(null, Typeface.BOLD); t.setGravity(Gravity.RIGHT); t.setPadding(8,8,8,8); return t;
+
+    private GradientDrawable shape(int color,int radius,int stroke) {
+        GradientDrawable d=new GradientDrawable(); d.setColor(color); d.setCornerRadius(radius);
+        if(stroke!=0)d.setStroke(1,stroke); return d;
     }
-    private LinearLayout base(String title) {
-        LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
-        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL); root.setPadding(18,18,18,18); root.setBackgroundColor(Color.rgb(246,248,250));
-        root.addView(text(title,23,navy,true)); return root;
+    private TextView label(String s,int size,int color,boolean bold) {
+        TextView t=new TextView(this); t.setText(s); t.setTextSize(size); t.setTextColor(color);
+        t.setGravity(Gravity.RIGHT); t.setTextDirection(View.TEXT_DIRECTION_RTL); t.setPadding(4,5,4,5);
+        if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD); return t;
     }
+    private LinearLayout column() {
+        LinearLayout l=new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL);
+        l.setLayoutDirection(View.LAYOUT_DIRECTION_RTL); return l;
+    }
+    private LinearLayout card() {
+        LinearLayout c=column(); c.setPadding(15,13,15,13); c.setBackground(shape(Color.WHITE,22,Color.rgb(225,232,238)));
+        return c;
+    }
+    private void startPage(String title,String subtitle) {
+        page=column(); page.setPadding(17,15,17,20); page.setBackgroundColor(bg);
+        page.addView(label("Chemical Lab Pro",13,teal,true));
+        page.addView(label(title,25,navy,true));
+        if(subtitle!=null)page.addView(label(subtitle,14,muted,false));
+        ScrollView sc=new ScrollView(this); sc.setFillViewport(true); sc.addView(page);
+        setContentView(sc);
+    }
+    private void addGap(LinearLayout l,int h){ View v=new View(this); l.addView(v,new LinearLayout.LayoutParams(1,h)); }
+    private void addCard(LinearLayout parent,View child){ LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=11;parent.addView(child,p); }
+    private Button action(String title,Runnable r) {
+        Button b=new Button(this); b.setText(title); b.setAllCaps(false); b.setTextColor(Color.WHITE);
+        b.setTextSize(14); b.setBackground(shape(teal,16,0)); b.setPadding(12,5,12,5);
+        b.setOnClickListener(v->r.run()); return b;
+    }
+    private EditText field(String hint,boolean decimal) {
+        EditText e=new EditText(this); e.setSingleLine(true); e.setTextSize(15); e.setTextColor(ink); e.setHint(hint);
+        e.setGravity(Gravity.RIGHT); e.setPadding(12,8,12,8); e.setBackground(shape(Color.WHITE,13,Color.rgb(207,217,226)));
+        if(decimal)e.setInputType( android.text.InputType.TYPE_CLASS_NUMBER|android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL|android.text.InputType.TYPE_NUMBER_FLAG_SIGNED);
+        return e;
+    }
+    private void backButton(){ addGap(page,8); page.addView(action("العودة إلى الرئيسية",()->showHome())); }
     private void showHome() {
-        LinearLayout root = base("Chemical Lab Pro");
-        root.addView(text("نظام المختبر الكيميائي لمصانع المنظفات",15,Color.DKGRAY,false));
-        root.addView(text("الإصدار 0.1.0 • تخزين محلي",12,teal,true));
-        ScrollView scroll = new ScrollView(this); LinearLayout list = new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL); scroll.addView(list);
-        String[][] modules = {{"المواد الكيميائية","دليل المواد الخام وخصائصها واستخداماتها"},{"الفحوصات المخبرية","pH والكثافة واللزوجة والمادة الفعالة"},{"الحاسبات الكيميائية","التخفيف والتركيز والنقاوة والمعايرة"},{"التجارب والتركيبات","تسجيل التجارب والأوزان والنتائج"},{"السلامة الكيميائية","معدات الوقاية والتخزين والاستجابة للانسكاب"},{"ضبط الجودة","فحص الدفعات والقبول والرفض والتقارير"}};
-        for (String[] m : modules) { Button b = new Button(this); b.setText(m[0]+"\n"+m[1]); b.setAllCaps(false); b.setTextColor(navy); b.setOnClickListener(v -> showModule(m[0],m[1])); list.addView(b); }
-        root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1)); setContentView(root);
+        startPage("المختبر الكيميائي","منصة عملية لمختبرات مصانع المنظفات ومساحيق الغسيل");
+        LinearLayout hero=card(); hero.setBackground(shape(navy,24,0));
+        hero.addView(label("إدارة المختبر بثقة ودقة",20,Color.WHITE,true));
+        hero.addView(label("المواد الخام • الفحوصات • الحسابات • التجارب • السلامة • ضبط الجودة",13,Color.rgb(220,232,241),false));
+        addCard(page,hero);
+        LinearLayout stats=card();
+        stats.addView(label("سجل المختبر المحلي",16,navy,true));
+        stats.addView(label("عدد السجلات المحفوظة: "+db.count(),14,teal,true));
+        addCard(page,stats);
+        String[][] modules={
+            {"المواد الكيميائية","دليل المواد الخام وخصائصها واستخداماتها","chem"},
+            {"الفحوصات المخبرية","pH والكثافة واللزوجة والمادة الفعالة","tests"},
+            {"الحاسبات الكيميائية","التخفيف والتركيز والنقاوة والمعايرة","calc"},
+            {"التجارب والتركيبات","تسجيل التجارب والأوزان والنتائج","experiments"},
+            {"السلامة الكيميائية","معدات الوقاية والتخزين والاستجابة للانسكاب","safety"},
+            {"ضبط الجودة","فحص الدفعات والقبول والرفض والتقارير","qc"},
+            {"سجل المختبر","عرض السجلات المحفوظة على الجهاز","records"}
+        };
+        for(String[] m:modules){
+            LinearLayout c=card(); c.addView(label(m[0],18,navy,true)); c.addView(label(m[1],13,muted,false));
+            c.addView(action("فتح القسم",()->open(m[2]))); addCard(page,c);
+        }
+        page.addView(label("الإصدار 0.2.0 • يعمل محلياً دون حساب أو اتصال",11,muted,false));
     }
-    private void showModule(String title,String description) {
-        LinearLayout root=base(title); root.addView(text(description,16,Color.DKGRAY,false));
-        if (title.contains("الحاسبات")) {
-            EditText c1=field("التركيز الأصلي C1"), v2=field("الحجم النهائي V2 (mL)"), c2=field("التركيز المطلوب C2");
-            root.addView(c1); root.addView(v2); root.addView(c2); Button calc=new Button(this); calc.setText("احسب حجم المحلول الأصلي"); TextView result=text("",16,teal,true);
-            calc.setOnClickListener(v->{try { double a=Double.parseDouble(c1.getText().toString()), b=Double.parseDouble(v2.getText().toString()), c=Double.parseDouble(c2.getText().toString()); if(a<=0||b<=0||c<0||c>a) throw new IllegalArgumentException(); result.setText("V1 = "+(c*b/a)+" mL"); } catch(Exception e){result.setText("أدخل قيماً صحيحة، مع C1 أكبر من أو تساوي C2.");}});
-            root.addView(calc); root.addView(result); root.addView(text("القانون: C1 × V1 = C2 × V2",14,navy,true));
-        } else root.addView(text("سيتم استكمال قاعدة البيانات والنماذج التفصيلية لهذا القسم في الإصدارات التالية.",15,Color.DKGRAY,false));
-        Button back=new Button(this); back.setText("العودة إلى الرئيسية"); back.setOnClickListener(v->showHome()); root.addView(back); setContentView(root);
+    private void open(String key){
+        if(key.equals("chem"))chemicals(); else if(key.equals("tests"))tests(); else if(key.equals("calc"))calculators();
+        else if(key.equals("experiments"))experiments(); else if(key.equals("safety"))safety(); else if(key.equals("qc"))quality();
+        else records();
     }
-    private EditText field(String hint) { EditText e=new EditText(this); e.setSingleLine(true); e.setHint(hint); e.setInputType(android.text.InputType.TYPE_CLASS_NUMBER|android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL); return e; }
+    private void chemicals(){
+        startPage("دليل المواد الكيميائية","بيانات إرشادية أولية؛ راجع SDS وشهادة التحليل للمورد قبل الاستخدام.");
+        String[][] data={
+          {"SLES N70 (تكسابون)","خافض توتر سطحي أنيوني؛ منظفات سائلة وشامبو.","تقريباً 3–15% حسب المنتج والفعالية المطلوبة.","تجنب ملامسة العين؛ قفازات ونظارات؛ أضف ببطء لتقليل الرغوة."},
+          {"LAS / حمض السلفونيك","خافض توتر سطحي أنيوني؛ أساس مساحيق وسوائل التنظيف بعد التعادل.","تقريباً 5–20% مادة فعالة حسب التركيبة.","مادة أكّالة قبل التعادل؛ واقي وجه وقفازات مقاومة؛ أضف القلوي تدريجياً مع تبريد."},
+          {"هيدروكسيد الصوديوم NaOH","تعادل الأحماض وضبط pH وصناعة الصابون.","حسب قيمة التعادل وهدف pH؛ لا تعتمد نسبة ثابتة.","أكّال بشدة؛ أضف المادة إلى الماء وليس العكس؛ تبريد ووقاية كاملة."},
+          {"كربونات الصوديوم","قلوية وباني ومساعد تنظيف في المساحيق.","تقريباً 5–25% حسب نوع المسحوق.","تجنب استنشاق الغبار؛ تهوية ونظارات."},
+          {"ثلاثي فوسفات الصوديوم STPP","مساعد بناء وربط عسر الماء حيث يسمح التنظيم.","تقريباً 5–20% حسب المنتج والقيود المحلية.","تجنب الغبار؛ راجع القيود البيئية والتنظيمية."},
+          {"EDTA","عامل مخلب لأيونات الكالسيوم والمغنيسيوم والمعادن.","تقريباً 0.05–0.5% عادةً حسب التطبيق.","تجنب الغبار والملامسة؛ لا تصرف المركزات عشوائياً."},
+          {"حمض الستريك","ضبط pH وإزالة الترسبات والتكلسات.","تقريباً 0.1–5% حسب التطبيق.","قد يسبب تهيجاً؛ نظارات وقفازات."},
+          {"بيوتيل جلايكول","مذيب مساعد في مزيلات الدهون والمنظفات.","تقريباً 0.5–5% حسب المنتج والتهوية.","قابل للاشتعال/ضار عند التعرض؛ تهوية ومنع مصادر الاشتعال."},
+          {"كحول أيزوبروبيلي IPA","مذيب سريع التطاير في منظفات الزجاج والأسطح.","تقريباً 1–15% حسب الاستخدام.","قابل للاشتعال؛ تهوية ومنع اللهب والشرر."},
+          {"بنزوات الصوديوم","مادة حافظة ضمن مجال pH مناسب.","تقريباً 0.1–0.5% وفق النظام الحافظ.","تجنب الغبار؛ تحقق من الفعالية والحدود التنظيمية."}
+        };
+        for(String[] x:data){LinearLayout c=card();c.addView(label(x[0],17,navy,true));c.addView(label("الاستخدام: "+x[1],13,ink,false));c.addView(label("مجال استخدام استرشادي: "+x[2],13,teal,true));c.addView(label("السلامة: "+x[3],13,muted,false));addCard(page,c);}
+        backButton();
+    }
+    private void tests(){
+        startPage("الفحوصات المخبرية","أدخل نتيجة الفحص ووحدة القياس واحفظها في سجل الجهاز.");
+        EditText sample=field("اسم المادة أو رقم العينة",false), test=field("اسم الفحص: pH / كثافة / لزوجة / فعالية",false);
+        EditText value=field("النتيجة الرقمية",true), unit=field("الوحدة أو ظروف القياس",false);
+        addFormField("العينة",sample);addFormField("الفحص",test);addFormField("النتيجة",value);addFormField("الوحدة / الظروف",unit);
+        page.addView(action("حفظ نتيجة الفحص",()->saveForm("فحص مخبري",sample,test,value,unit)));
+        LinearLayout c=card();c.addView(label("أساسيات توحيد القياس",16,navy,true));
+        c.addView(label("pH: سجّل درجة الحرارة ومعايرة الجهاز والمحلول المستخدم.\nالكثافة: سجّل درجة الحرارة وطريقة القياس.\nاللزوجة: سجّل نوع الجهاز والـ spindle والسرعة والحرارة.\nالمادة الفعالة: اذكر طريقة التحليل والتركيز القياسي والبلانك.",13,ink,false));addCard(page,c);
+        backButton();
+    }
+    private void calculators(){
+        startPage("الحاسبات الكيميائية","حاسبات مباشرة؛ تحقق من الوحدات وصحة المدخلات قبل اعتماد النتيجة.");
+        LinearLayout c=card();c.addView(label("1) تخفيف المحاليل",18,navy,true));
+        EditText c1=field("C1 التركيز الأصلي",true), c2=field("C2 التركيز المطلوب",true), v2=field("V2 الحجم النهائي",true);
+        c.addView(c1);c.addView(c2);c.addView(v2);TextView out=label("V1 = —",16,teal,true);
+        c.addView(action("احسب V1",()->{try{double a=num(c1),b=num(c2),v=num(v2);if(a<=0||b<0||b>a||v<=0)throw new Exception();out.setText("حجم المحلول الأصلي V1 = "+fmt(b*v/a)+" (بنفس وحدة V2)");}catch(Exception e){out.setText("تحقق من القيم: C1 أكبر من أو تساوي C2 وجميع القيم صحيحة.");}}));c.addView(out);c.addView(label("القانون: C1 × V1 = C2 × V2",13,muted,false));addCard(page,c);
+        LinearLayout p=card();p.addView(label("2) تصحيح الوزن حسب النقاوة",18,navy,true));
+        EditText target=field("الوزن النقي المطلوب (g)",true), purity=field("النقاوة (%)",true);p.addView(target);p.addView(purity);TextView po=label("الوزن المطلوب = —",16,teal,true);
+        p.addView(action("احسب الوزن الخام",()->{try{double a=num(target),b=num(purity);if(a<0||b<=0||b>100)throw new Exception();po.setText("الوزن الخام = "+fmt(a/(b/100))+" g");}catch(Exception e){po.setText("أدخل وزناً موجباً ونقاوة بين أكبر من 0 و100%.");}}));p.addView(po);p.addView(label("القانون: وزن الخام = الوزن النقي ÷ (النقاوة / 100)",13,muted,false));addCard(page,p);
+        LinearLayout n=card();n.addView(label("3) نسبة المادة الفعالة",18,navy,true));
+        EditText mass=field("كتلة المادة الفعالة (g)",true), total=field("كتلة العينة (g)",true);n.addView(mass);n.addView(total);TextView no=label("النسبة = —",16,teal,true);
+        n.addView(action("احسب النسبة",()->{try{double a=num(mass),b=num(total);if(a<0||b<=0||a>b)throw new Exception();no.setText("المادة الفعالة = "+fmt(100*a/b)+" %");}catch(Exception e){no.setText("تحقق من أن كتلة الفعالة لا تتجاوز كتلة العينة.");}}));n.addView(no);addCard(page,n);
+        backButton();
+    }
+    private double num(EditText e){return Double.parseDouble(e.getText().toString().trim());}
+    private String fmt(double d){return String.format(Locale.US,"%.4f",d);}
+    private void addFormField(String title,EditText e){page.addView(label(title,13,navy,true));page.addView(e);addGap(page,5);}
+    private void saveForm(String kind,EditText a,EditText b,EditText c,EditText d){
+        if(a.getText().toString().trim().isEmpty()||b.getText().toString().trim().isEmpty()||c.getText().toString().trim().isEmpty()){toast("أكمل الحقول الأساسية أولاً.");return;}
+        db.add(kind,a.getText().toString(),b.getText()+" | "+c.getText()+" "+d.getText());toast("تم الحفظ محلياً.");}
+    private void experiments(){
+        startPage("التجارب والتركيبات","دفتر لتوثيق التجارب والوزن والخطوات والنتائج.");
+        EditText name=field("اسم التجربة أو التركيبة",false), materials=field("المواد والأوزان",false), method=field("خطوات العمل",false), result=field("النتائج والملاحظات",false);
+        addFormField("اسم التجربة",name);addFormField("المواد والأوزان",materials);addFormField("طريقة العمل",method);addFormField("النتائج",result);
+        page.addView(action("حفظ التجربة",()->{if(name.length()==0){toast("أدخل اسم التجربة.");return;}db.add("تجربة",name.getText().toString(),"المواد: "+materials.getText()+" | الطريقة: "+method.getText()+" | النتائج: "+result.getText());toast("حُفظت التجربة في الجهاز.");}));
+        backButton();
+    }
+    private void safety(){
+        startPage("السلامة الكيميائية","إرشادات عامة لا تستبدل صحيفة بيانات السلامة SDS أو تدريب العاملين.");
+        String[][] rows={
+          {"قبل العمل","اقرأ SDS وملصق العبوة؛ تحقق من التهوية؛ جهّز دش الطوارئ وغسالة العين ومادة احتواء الانسكاب."},
+          {"معدات الوقاية","نظارات واقية كيميائياً؛ قفازات متوافقة مع المادة؛ معطف مختبر؛ واقي وجه عند نقل المواد الأكّالة؛ حذاء مغلق."},
+          {"التخزين","افصل الأحماض عن القلويات؛ المؤكسدات عن المواد العضوية والقابلة للاشتعال؛ خزّن السوائل القابلة للاشتعال في خزانة مناسبة؛ استخدم احتواءً ثانوياً."},
+          {"التخفيف والتحضير","أضف الحمض إلى الماء ببطء وليس العكس. أضف القلوي إلى الماء تدريجياً مع التحريك والتبريد. لا تخلط مواداً مجهولة أو منظفات مختلفة."},
+          {"الانسكاب","اعزل المنطقة وأبلغ المسؤول. لا تنظف انسكاباً مجهولاً أو كبيراً دون فريق مدرّب ومعدات مناسبة. امنع وصول المادة إلى المصارف."},
+          {"التعرض للعين أو الجلد","ابدأ الغسل الفوري بماء جارٍ لمدة لا تقل عن 15 دقيقة واتبع SDS واطلب تقييماً طبياً عاجلاً. لا تحاول معادلة المادة على الجلد."},
+          {"التخلص","اجمع المخلفات في عبوات موسومة ومتوافقة؛ لا تصرف الأحماض أو القلويات أو المذيبات إلى الصرف دون إجراء معتمد."}
+        };
+        for(String[] r:rows){LinearLayout c=card();c.addView(label(r[0],17,navy,true));c.addView(label(r[1],14,ink,false));addCard(page,c);}
+        backButton();
+    }
+    private void quality(){
+        startPage("ضبط الجودة","سجل فحص دفعة إنتاج وقرارها؛ أدخل مواصفة المصنع المعتمدة ولا تستخدم حدوداً عامة.");
+        EditText product=field("اسم المنتج",false), batch=field("رقم الدفعة",false), spec=field("المواصفة / حدود القبول",false), results=field("نتائج الفحوصات",false), decision=field("القرار: قبول / رفض / حجز",false), notes=field("ملاحظات وإجراء تصحيحي",false);
+        addFormField("المنتج",product);addFormField("رقم الدفعة",batch);addFormField("المواصفة",spec);addFormField("النتائج",results);addFormField("القرار",decision);addFormField("ملاحظات",notes);
+        page.addView(action("حفظ تقرير الدفعة",()->{if(product.length()==0||batch.length()==0||decision.length()==0){toast("أدخل المنتج ورقم الدفعة والقرار.");return;}db.add("ضبط جودة",product.getText().toString()+" / "+batch.getText(),"المواصفة: "+spec.getText()+" | النتائج: "+results.getText()+" | القرار: "+decision.getText()+" | ملاحظات: "+notes.getText());toast("تم حفظ تقرير الدفعة.");}));
+        backButton();
+    }
+    private void records(){
+        startPage("سجل المختبر","السجلات محفوظة محلياً على هذا الجهاز.");
+        Cursor cur=db.all();
+        if(cur.getCount()==0)page.addView(label("لا توجد سجلات محفوظة حتى الآن.",15,muted,false));
+        while(cur.moveToNext()){
+            LinearLayout c=card();c.addView(label(cur.getString(1),17,navy,true));c.addView(label(cur.getString(2),13,ink,false));c.addView(label(cur.getString(3),11,muted,false));addCard(page,c);
+        }cur.close(); backButton();
+    }
+    private void toast(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
+    @Override protected void onDestroy(){if(db!=null)db.close();super.onDestroy();}
+
+    private class LabDb extends SQLiteOpenHelper {
+        LabDb(){super(MainActivity.this,"chemical_lab_pro.db",null,1);}
+        public void onCreate(SQLiteDatabase d){d.execSQL("CREATE TABLE records(id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, title TEXT, details TEXT, created TEXT)");}
+        public void onUpgrade(SQLiteDatabase d,int oldV,int newV){}
+        void add(String kind,String title,String details){ContentValues v=new ContentValues();v.put("kind",kind);v.put("title",title);v.put("details",details);v.put("created",new SimpleDateFormat("yyyy-MM-dd HH:mm",Locale.US).format(new Date()));getWritableDatabase().insert("records",null,v);}
+        Cursor all(){return getReadableDatabase().rawQuery("SELECT id,title,details,created FROM records ORDER BY id DESC",null);}
+        int count(){Cursor c=getReadableDatabase().rawQuery("SELECT COUNT(*) FROM records",null);int n=0;if(c.moveToFirst())n=c.getInt(0);c.close();return n;}
+    }
 }
