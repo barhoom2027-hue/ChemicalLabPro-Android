@@ -38,6 +38,8 @@ public final class RawMaterialGuide {
             c.addView(t(a,"ملاحظة فنية: "+x[2],12,TEAL,true));
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=10;p.addView(c,lp);
         }
+        Button standards=new Button(a);standards.setText("فتح طرق الفحص القياسية وخطواتها");standards.setAllCaps(false);
+        standards.setOnClickListener(v->StandardMethodsGuide.open(a));p.addView(standards);
         p.addView(t(a,"قاعدة اعتماد النتيجة",17,NAVY,true));
         p.addView(t(a,"سجّل رقم التشغيلة، المورد، تاريخ الاستلام، رقم الطريقة، تركيز المحاليل القياسية، البلانك، درجة الحرارة، نتيجة مكررة عند الحاجة، واسم المحلل. قارن النتائج بمواصفة الشراء وحدود القبول الداخلية فقط.",13,Color.DKGRAY,false));
         Button back=new Button(a);back.setText("العودة إلى التطبيق");back.setAllCaps(false);back.setOnClickListener(v->a.recreate());p.addView(back);
