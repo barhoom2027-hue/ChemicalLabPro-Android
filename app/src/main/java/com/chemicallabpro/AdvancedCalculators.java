@@ -58,7 +58,7 @@ public final class AdvancedCalculators {
             new String[]{"وزن المكوّن في الوصفة الأصلية (g)","حجم/وزن الدفعة الأصلية","حجم/وزن الدفعة الجديدة"},"احسب وزن المكوّن","الوزن الجديد = —",
             e->{double m=value(e[0]),old=value(e[1]),ne=value(e[2]);if(m<0||old<=0||ne<=0)throw new Exception();return "وزن المكوّن للدفعة الجديدة = "+f(m*ne/old)+" g";});
         p.addView(text(a,"تنبيه: لا تستخدم ناتج الحاسبة وحده لتحديد جرعة التعادل أو حدود قبول المنتج. راجع التكافؤ الكيميائي، النقاوة الفعلية، الحرارة، SDS وطريقة الاختبار المعتمدة.",12,Color.rgb(160,65,35),true));
-        Button back=new Button(a);back.setText("العودة إلى التطبيق");back.setAllCaps(false);back.setOnClickListener(v->a.finish());p.addView(back);
+        Button back=new Button(a);back.setText("العودة إلى التطبيق");back.setAllCaps(false);back.setOnClickListener(v->a.recreate());p.addView(back);
         ScrollView s=new ScrollView(a);s.setFillViewport(true);s.addView(p);a.setContentView(s);
     }
 }
