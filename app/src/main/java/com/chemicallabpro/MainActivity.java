@@ -100,7 +100,8 @@ public class MainActivity extends Activity {
             {"الفحوصات المخبرية","pH والكثافة واللزوجة والمادة الفعالة","tests"},
             {"الحاسبات الكيميائية","التخفيف والتركيز والنقاوة والمعايرة","calc"},
             {"التجارب والتركيبات","تسجيل التجارب والأوزان والنتائج","experiments"},
-            {"السلامة الكيميائية","معدات الوقاية والتخزين والاستجابة للانسكاب","safety"},
+            {"السلامة الكيميائية ومخاطر الكواشف","مخاطر المواد الخام وكواشف التحليل وطرق الوقاية والطوارئ","risk"},
+            {"مكتبة التركيبات المقترحة","نماذج تطوير للمنظفات السائلة والمساحيق ومنتجات العناية","formulas"},
             {"ضبط الجودة","فحص الدفعات والقبول والرفض والتقارير","qc"},
             {"سجل المختبر","عرض السجلات المحفوظة على الجهاز","records"}
         };
@@ -112,7 +113,10 @@ public class MainActivity extends Activity {
     }
     private void open(String key){
         if(key.equals("chem"))chemicals(); else if(key.equals("tests"))tests(); else if(key.equals("calc"))calculators();
-        else if(key.equals("experiments"))experiments(); else if(key.equals("safety"))safety(); else if(key.equals("qc"))quality();
+        else if(key.equals("experiments"))experiments(); else if(key.equals("safety"))safety();
+        else if(key.equals("risk"))SafetyRiskGuide.open(this);
+        else if(key.equals("formulas"))FormulationLibrary.open(this);
+        else if(key.equals("qc"))quality();
         else records();
     }
     private void chemicals(){
