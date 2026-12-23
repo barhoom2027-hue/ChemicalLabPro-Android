@@ -12,6 +12,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ScaleGestureDetector;
 import android.widget.*;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -23,12 +24,52 @@ public class MainActivity extends Activity {
     private LabDb db;
     private LinearLayout page;
     private String currentPageTitle = "";
+    private ScaleGestureDetector fontScaleDetector;
+    private float fontScale = 1.0f;
+
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+        if (fontScaleDetector != null) fontScaleDetector.onTouchEvent(event);
+        return super.dispatchTouchEvent(event);
+    }
+
+    private void setupFontZoom() {
+        fontScale = getSharedPreferences("lab_ui", MODE_PRIVATE).getFloat("font_scale", 1.0f);
+        fontScaleDetector = new ScaleGestureDetector(this, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            @Override public boolean onScale(ScaleGestureDetector detector) {
+                float next = Math.max(0.80f, Math.min(1.80f, fontScale * detector.getScaleFactor()));
+                if (Math.abs(next - fontScale) > 0.015f) {
+                    fontScale = next;
+                    getSharedPreferences("lab_ui", MODE_PRIVATE).edit().putFloat("font_scale", fontScale).apply();
+                    applyFontScale(getWindow().getDecorView());
+                }
+                return true;
+            }
+        });
+    }
+
+    private void applyFontScale(View view) {
+        if (view instanceof TextView) {
+            TextView t = (TextView)view;
+            Object saved = t.getTag(0x434C50);
+            if (saved == null) {
+                t.setTag(0x434C50, t.getTextSize() / getResources().getDisplayMetrics().scaledDensity);
+                saved = t.getTag(0x434C50);
+            }
+            float base = ((Number)saved).floatValue();
+            t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, base * fontScale);
+        }
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup)view;
+            for (int i = 0; i < group.getChildCount(); i++) applyFontScale(group.getChildAt(i));
+        }
+    }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().setStatusBarColor(navy);
         getWindow().setNavigationBarColor(Color.rgb(235,239,243));
         db=new LabDb();
+        setupFontZoom();
         showHome();
     }
 
@@ -74,6 +115,7 @@ public class MainActivity extends Activity {
         if(subtitle!=null)page.addView(label(subtitle,14,muted,false));
         ScrollView sc=new ScrollView(this); sc.setFillViewport(true); sc.addView(page);
         setContentView(sc);
+        applyFontScale(getWindow().getDecorView());
     }
     private void addGap(LinearLayout l,int h){ View v=new View(this); l.addView(v,new LinearLayout.LayoutParams(1,h)); }
     private void addCard(LinearLayout parent,View child){ LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=11;parent.addView(child,p); }
@@ -115,21 +157,28 @@ public class MainActivity extends Activity {
         for(String[] m:modules){
             LinearLayout c=card();
             c.setPadding(16,15,16,15);
+            FrameLayout tile=new FrameLayout(this);
+            tile.setBackground(shape(Color.rgb(235,245,247),20,Color.rgb(218,231,236)));
             LinearLayout top=new LinearLayout(this);
             top.setOrientation(LinearLayout.HORIZONTAL);
             top.setGravity(Gravity.CENTER_VERTICAL);
-            TextView number=label(String.format(Locale.US,"%02d",index++),15,teal,true);
+            TextView number=label(String.format(Locale.US,"%02d",index++),14,teal,true);
             number.setGravity(Gravity.CENTER);
-            number.setBackground(shape(Color.rgb(226,244,243),14,0));
-            top.addView(number,new LinearLayout.LayoutParams(48,48));
+            number.setBackground(shape(Color.WHITE,14,0));
+            top.addView(number,new LinearLayout.LayoutParams(44,44));
             LinearLayout details=column();
             details.setPadding(12,0,0,0);
             details.addView(label(m[0],18,navy,true));
             details.addView(label(m[1],13,muted,false));
             top.addView(details,new LinearLayout.LayoutParams(0,-2,1));
-            c.addView(top);
-            addGap(c,12);
-            c.addView(action("الدخول إلى "+m[0],()->open(m[2])));
+            tile.addView(top);
+            TextView watermark=label(moduleSymbol(m[2]),54,Color.rgb(199,221,225),true);
+            watermark.setGravity(Gravity.CENTER);
+            FrameLayout.LayoutParams wp=new FrameLayout.LayoutParams(78,78,Gravity.LEFT|Gravity.CENTER_VERTICAL);
+            tile.addView(watermark,wp);
+            c.addView(tile,new LinearLayout.LayoutParams(-1,-2));
+            addGap(c,10);
+            c.addView(action("فتح القسم",()->open(m[2])));
             addCard(page,c);
         }
         LinearLayout footer=card();
@@ -138,6 +187,18 @@ public class MainActivity extends Activity {
         footer.addView(label("بياناتك محفوظة محلياً على هذا الجهاز.",12,Color.rgb(218,231,240),false));
         addCard(page,footer);
     }
+    private String moduleSymbol(String key) {
+        if(key.equals("chem")) return "⚗";
+        if(key.equals("tests")) return "⌕";
+        if(key.equals("calc")) return "∑";
+        if(key.equals("experiments")) return "⚖";
+        if(key.equals("risk")) return "⚠";
+        if(key.equals("producttests")) return "✓";
+        if(key.equals("formulas")) return "✧";
+        if(key.equals("qc")) return "◈";
+        return "▤";
+    }
+
     private void open(String key){
         if(key.equals("chem"))chemicals(); else if(key.equals("tests"))tests(); else if(key.equals("calc"))calculators();
         else if(key.equals("experiments"))experiments(); else if(key.equals("safety"))safety();
