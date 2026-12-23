@@ -22,6 +22,7 @@ public class MainActivity extends Activity {
     private final int bg=Color.rgb(244,247,250), muted=Color.rgb(103,119,135);
     private LabDb db;
     private LinearLayout page;
+    private String currentPageTitle = "";
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -49,6 +50,7 @@ public class MainActivity extends Activity {
         return c;
     }
     private void startPage(String title,String subtitle) {
+        currentPageTitle = title;
         page=column(); page.setPadding(17,15,17,20); page.setBackgroundColor(bg);
         LinearLayout toolbar=card();
         toolbar.setOrientation(LinearLayout.HORIZONTAL);
@@ -56,6 +58,10 @@ public class MainActivity extends Activity {
         TextView brand=label("CHEMICAL LAB PRO",12,teal,true);
         brand.setGravity(Gravity.CENTER_VERTICAL|Gravity.LEFT);
         toolbar.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
+        if (!"المختبر الكيميائي".equals(title)) {
+            Button back=action("‹ رجوع",()->showHome());
+            toolbar.addView(back,new LinearLayout.LayoutParams(-2,-2));
+        }
         Button home=action("⌂ الرئيسية",()->showHome());
         toolbar.addView(home,new LinearLayout.LayoutParams(-2,-2));
         page.addView(toolbar);
@@ -197,8 +203,7 @@ public class MainActivity extends Activity {
     private void toast(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
 
     @Override public void onBackPressed() {
-        boolean isHome = page != null && page.getChildCount() > 2
-                && "المختبر الكيميائي".contentEquals(((TextView)page.getChildAt(2)).getText());
+        boolean isHome = "المختبر الكيميائي".equals(currentPageTitle);
         AlertDialog.Builder dialog = new AlertDialog.Builder(this)
                 .setTitle("Chemical Lab Pro")
                 .setMessage(isHome ? "هل تريد الخروج من التطبيق؟" : "هل تريد العودة إلى الصفحة الرئيسية؟")
