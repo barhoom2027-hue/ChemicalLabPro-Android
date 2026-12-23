@@ -101,11 +101,10 @@ public class MainActivity extends Activity {
             {"الحاسبات الكيميائية","التخفيف والتركيز والنقاوة والمعايرة","calc"},
             {"التجارب والتركيبات","تسجيل التجارب والأوزان والنتائج","experiments"},
             {"السلامة الكيميائية ومخاطر الكواشف","مخاطر المواد الخام وكواشف التحليل وطرق الوقاية والطوارئ","risk"},
+            {"دليل فحوصات المنتجات","خطوات فحص كل فئة منظفات والحسابات والمراجع","producttests"},
             {"مكتبة التركيبات المقترحة","نماذج تطوير للمنظفات السائلة والمساحيق ومنتجات العناية","formulas"},
             {"ضبط الجودة","فحص الدفعات والقبول والرفض والتقارير","qc"},
-            {"سجل المختبر","عرض السجلات المحفوظة على الجهاز","records"},
-            {"مخاطر المواد والكواشف","مخاطر المواد الخام وكواشف التحليل والاستجابة للتعرض","risk"},
-            {"مكتبة التركيبات المقترحة","نماذج تطوير لمنظفات الغسيل والأطباق والأسطح والزجاج وغيرها","formulas"}
+            {"سجل المختبر","عرض السجلات المحفوظة على الجهاز","records"}
         };
         for(String[] m:modules){
             LinearLayout c=card(); c.addView(label(m[0],18,navy,true)); c.addView(label(m[1],13,muted,false));
@@ -118,6 +117,7 @@ public class MainActivity extends Activity {
         else if(key.equals("experiments"))experiments(); else if(key.equals("safety"))safety();
         else if(key.equals("risk"))SafetyRiskGuide.open(this);
         else if(key.equals("formulas"))FormulationLibrary.open(this);
+        else if(key.equals("producttests"))ProductTestGuide.open(this);
         else if(key.equals("qc"))quality();
         else records();
     }
@@ -143,8 +143,13 @@ public class MainActivity extends Activity {
         startPage("الفحوصات المخبرية","أدخل نتيجة الفحص ووحدة القياس واحفظها في سجل الجهاز.");
         EditText sample=field("اسم المادة أو رقم العينة",false), test=field("اسم الفحص: pH / كثافة / لزوجة / فعالية",false);
         EditText value=field("النتيجة الرقمية",true), unit=field("الوحدة أو ظروف القياس",false);
+        EditText date=field("تاريخ الفحص YYYY-MM-DD",false), time=field("وقت الفحص HH:MM",false);
+        String[] now=new SimpleDateFormat("yyyy-MM-dd|HH:mm",Locale.US).format(new Date()).split("\\|");
+        date.setText(now[0]); time.setText(now[1]);
         addFormField("العينة",sample);addFormField("الفحص",test);addFormField("النتيجة",value);addFormField("الوحدة / الظروف",unit);
-        page.addView(action("حفظ نتيجة الفحص",()->saveForm("فحص مخبري",sample,test,value,unit)));
+        addFormField("تاريخ الفحص",date);addFormField("وقت الفحص",time);
+        page.addView(action("حفظ نتيجة الفحص",()->{if(sample.length()==0||test.length()==0||value.length()==0){toast("أكمل الحقول الأساسية.");return;}db.add("فحص مخبري",sample.getText().toString(),"الفحص: "+test.getText()+" | النتيجة: "+value.getText()+" "+unit.getText()+" | التاريخ والوقت: "+date.getText()+" "+time.getText());toast("تم حفظ نتيجة الفحص.");}));
+        page.addView(action("دليل فحوصات المنتجات",()->ProductTestGuide.open(this)));
         LinearLayout c=card();c.addView(label("أساسيات توحيد القياس",16,navy,true));
         c.addView(label("pH: سجّل درجة الحرارة ومعايرة الجهاز والمحلول المستخدم.\nالكثافة: سجّل درجة الحرارة وطريقة القياس.\nاللزوجة: سجّل نوع الجهاز والـ spindle والسرعة والحرارة.\nالمادة الفعالة: اذكر طريقة التحليل والتركيز القياسي والبلانك.",13,ink,false));addCard(page,c);
         backButton();
@@ -173,8 +178,12 @@ public class MainActivity extends Activity {
     private void experiments(){
         startPage("التجارب والتركيبات","دفتر لتوثيق التجارب والوزن والخطوات والنتائج.");
         EditText name=field("اسم التجربة أو التركيبة",false), materials=field("المواد والأوزان",false), method=field("خطوات العمل",false), result=field("النتائج والملاحظات",false);
+        EditText date=field("تاريخ التجربة YYYY-MM-DD",false), time=field("وقت التجربة HH:MM",false);
+        String[] now=new SimpleDateFormat("yyyy-MM-dd|HH:mm",Locale.US).format(new Date()).split("\\|");
+        date.setText(now[0]); time.setText(now[1]);
         addFormField("اسم التجربة",name);addFormField("المواد والأوزان",materials);addFormField("طريقة العمل",method);addFormField("النتائج",result);
-        page.addView(action("حفظ التجربة",()->{if(name.length()==0){toast("أدخل اسم التجربة.");return;}db.add("تجربة",name.getText().toString(),"المواد: "+materials.getText()+" | الطريقة: "+method.getText()+" | النتائج: "+result.getText());toast("حُفظت التجربة في الجهاز.");}));
+        addFormField("تاريخ التجربة",date);addFormField("وقت التجربة",time);
+        page.addView(action("حفظ التجربة",()->{if(name.length()==0){toast("أدخل اسم التجربة.");return;}db.add("تجربة",name.getText().toString(),"التاريخ والوقت: "+date.getText()+" "+time.getText()+" | المواد: "+materials.getText()+" | الطريقة: "+method.getText()+" | النتائج: "+result.getText());toast("حُفظت التجربة في الجهاز.");}));
         backButton();
     }
     private void safety(){
