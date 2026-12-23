@@ -50,10 +50,10 @@ public class MainActivity extends Activity {
     private void applyFontScale(View view) {
         if (view instanceof TextView) {
             TextView t = (TextView)view;
-            Object saved = t.getTag(0x434C50);
-            if (saved == null) {
-                t.setTag(0x434C50, t.getTextSize() / getResources().getDisplayMetrics().scaledDensity);
-                saved = t.getTag(0x434C50);
+            Object saved = t.getTag();
+            if (!(saved instanceof Number)) {
+                saved = Float.valueOf(t.getTextSize() / getResources().getDisplayMetrics().scaledDensity);
+                t.setTag(saved);
             }
             float base = ((Number)saved).floatValue();
             t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, base * fontScale);
