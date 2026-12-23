@@ -66,7 +66,11 @@ public class MainActivity extends Activity {
         toolbar.addView(home,new LinearLayout.LayoutParams(-2,-2));
         page.addView(toolbar);
         addGap(page,8);
-        page.addView(label(title,25,navy,true));
+        LinearLayout heading=column(); heading.setPadding(18,18,18,18); heading.setBackground(shape(navy,22,0)); heading.setElevation(2f);
+        heading.addView(label("LAB WORKSPACE  /  CHEMICAL QUALITY",10,Color.rgb(102,218,211),true));
+        heading.addView(label(title,24,Color.WHITE,true));
+        if(subtitle!=null)heading.addView(label(subtitle,13,Color.rgb(221,232,241),false));
+        page.addView(heading);
         if(subtitle!=null)page.addView(label(subtitle,14,muted,false));
         ScrollView sc=new ScrollView(this); sc.setFillViewport(true); sc.addView(page);
         setContentView(sc);
