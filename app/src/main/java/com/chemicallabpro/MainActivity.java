@@ -166,6 +166,7 @@ public class MainActivity extends Activity {
         LinearLayout n=card();n.addView(label("3) نسبة المادة الفعالة",18,navy,true));
         EditText mass=field("كتلة المادة الفعالة (g)",true), total=field("كتلة العينة (g)",true);n.addView(mass);n.addView(total);TextView no=label("النسبة = —",16,teal,true);
         n.addView(action("احسب النسبة",()->{try{double a=num(mass),b=num(total);if(a<0||b<=0||a>b)throw new Exception();no.setText("المادة الفعالة = "+fmt(100*a/b)+" %");}catch(Exception e){no.setText("تحقق من أن كتلة الفعالة لا تتجاوز كتلة العينة.");}}));n.addView(no);addCard(page,n);
+        page.addView(action("معادلات فحوصات المواد والمنظفات",()->TestFormulaCalculator.open(this)));
         page.addView(action("حاسبات إضافية: المولارية والمعايرة والدفعات",()->AdvancedCalculators.open(this)));
         backButton();
     }
