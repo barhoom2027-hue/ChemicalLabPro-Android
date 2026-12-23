@@ -111,11 +111,32 @@ public class MainActivity extends Activity {
             {"ضبط الجودة","فحص الدفعات والقبول والرفض والتقارير","qc"},
             {"سجل المختبر","عرض السجلات المحفوظة على الجهاز","records"}
         };
+        int index=1;
         for(String[] m:modules){
-            LinearLayout c=card(); c.addView(label(m[0],18,navy,true)); c.addView(label(m[1],13,muted,false));
-            c.addView(action("فتح القسم",()->open(m[2]))); addCard(page,c);
+            LinearLayout c=card();
+            c.setPadding(16,15,16,15);
+            LinearLayout top=new LinearLayout(this);
+            top.setOrientation(LinearLayout.HORIZONTAL);
+            top.setGravity(Gravity.CENTER_VERTICAL);
+            TextView number=label(String.format(Locale.US,"%02d",index++),15,teal,true);
+            number.setGravity(Gravity.CENTER);
+            number.setBackground(shape(Color.rgb(226,244,243),14,0));
+            top.addView(number,new LinearLayout.LayoutParams(48,48));
+            LinearLayout details=column();
+            details.setPadding(12,0,0,0);
+            details.addView(label(m[0],18,navy,true));
+            details.addView(label(m[1],13,muted,false));
+            top.addView(details,new LinearLayout.LayoutParams(0,-2,1));
+            c.addView(top);
+            addGap(c,12);
+            c.addView(action("الدخول إلى "+m[0],()->open(m[2])));
+            addCard(page,c);
         }
-        page.addView(label("الإصدار 0.2.0 • يعمل محلياً دون حساب أو اتصال",11,muted,false));
+        LinearLayout footer=card();
+        footer.setBackground(shape(navy,18,0));
+        footer.addView(label("CHEMICAL LAB PRO  •  الإصدار 0.3.0",12,Color.WHITE,true));
+        footer.addView(label("بياناتك محفوظة محلياً على هذا الجهاز.",12,Color.rgb(218,231,240),false));
+        addCard(page,footer);
     }
     private void open(String key){
         if(key.equals("chem"))chemicals(); else if(key.equals("tests"))tests(); else if(key.equals("calc"))calculators();
