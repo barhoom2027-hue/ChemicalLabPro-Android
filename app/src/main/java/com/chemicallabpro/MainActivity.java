@@ -103,7 +103,9 @@ public class MainActivity extends Activity {
             {"السلامة الكيميائية ومخاطر الكواشف","مخاطر المواد الخام وكواشف التحليل وطرق الوقاية والطوارئ","risk"},
             {"مكتبة التركيبات المقترحة","نماذج تطوير للمنظفات السائلة والمساحيق ومنتجات العناية","formulas"},
             {"ضبط الجودة","فحص الدفعات والقبول والرفض والتقارير","qc"},
-            {"سجل المختبر","عرض السجلات المحفوظة على الجهاز","records"}
+            {"سجل المختبر","عرض السجلات المحفوظة على الجهاز","records"},
+            {"مخاطر المواد والكواشف","مخاطر المواد الخام وكواشف التحليل والاستجابة للتعرض","risk"},
+            {"مكتبة التركيبات المقترحة","نماذج تطوير لمنظفات الغسيل والأطباق والأسطح والزجاج وغيرها","formulas"}
         };
         for(String[] m:modules){
             LinearLayout c=card(); c.addView(label(m[0],18,navy,true)); c.addView(label(m[1],13,muted,false));
@@ -187,6 +189,7 @@ public class MainActivity extends Activity {
           {"التخلص","اجمع المخلفات في عبوات موسومة ومتوافقة؛ لا تصرف الأحماض أو القلويات أو المذيبات إلى الصرف دون إجراء معتمد."}
         };
         for(String[] r:rows){LinearLayout c=card();c.addView(label(r[0],17,navy,true));c.addView(label(r[1],14,ink,false));addCard(page,c);}
+        page.addView(action("مخاطر كل مادة وكواشف الفحوصات",()->SafetyRiskGuide.open(this)));
         backButton();
     }
     private void quality(){
