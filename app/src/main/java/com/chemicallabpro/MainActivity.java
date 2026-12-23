@@ -1,6 +1,7 @@
 package com.chemicallabpro;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.os.Bundle;
 import android.content.ContentValues;
 import android.database.Cursor;
@@ -49,7 +50,16 @@ public class MainActivity extends Activity {
     }
     private void startPage(String title,String subtitle) {
         page=column(); page.setPadding(17,15,17,20); page.setBackgroundColor(bg);
-        page.addView(label("Chemical Lab Pro",13,teal,true));
+        LinearLayout toolbar=card();
+        toolbar.setOrientation(LinearLayout.HORIZONTAL);
+        toolbar.setGravity(Gravity.CENTER_VERTICAL);
+        TextView brand=label("CHEMICAL LAB PRO",12,teal,true);
+        brand.setGravity(Gravity.CENTER_VERTICAL|Gravity.LEFT);
+        toolbar.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
+        Button home=action("⌂ الرئيسية",()->showHome());
+        toolbar.addView(home,new LinearLayout.LayoutParams(-2,-2));
+        page.addView(toolbar);
+        addGap(page,8);
         page.addView(label(title,25,navy,true));
         if(subtitle!=null)page.addView(label(subtitle,14,muted,false));
         ScrollView sc=new ScrollView(this); sc.setFillViewport(true); sc.addView(page);
@@ -185,6 +195,19 @@ public class MainActivity extends Activity {
         }cur.close(); backButton();
     }
     private void toast(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
+
+    @Override public void onBackPressed() {
+        boolean isHome = page != null && page.getChildCount() > 2
+                && "المختبر الكيميائي".contentEquals(((TextView)page.getChildAt(2)).getText());
+        AlertDialog.Builder dialog = new AlertDialog.Builder(this)
+                .setTitle("Chemical Lab Pro")
+                .setMessage(isHome ? "هل تريد الخروج من التطبيق؟" : "هل تريد العودة إلى الصفحة الرئيسية؟")
+                .setNegativeButton("إلغاء", (d,w)->d.dismiss());
+        if (isHome) dialog.setPositiveButton("خروج", (d,w)->finish());
+        else dialog.setPositiveButton("العودة للرئيسية", (d,w)->showHome());
+        dialog.show();
+    }
+
     @Override protected void onDestroy(){if(db!=null)db.close();super.onDestroy();}
 
     private class LabDb extends SQLiteOpenHelper {
