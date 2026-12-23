@@ -46,7 +46,7 @@ public class MainActivity extends Activity {
         l.setLayoutDirection(View.LAYOUT_DIRECTION_RTL); return l;
     }
     private LinearLayout card() {
-        LinearLayout c=column(); c.setPadding(15,13,15,13); c.setBackground(shape(Color.WHITE,22,Color.rgb(225,232,238)));
+        LinearLayout c=column(); c.setPadding(16,15,16,15); c.setBackground(shape(Color.WHITE,22,Color.rgb(225,232,238))); c.setElevation(3f);
         return c;
     }
     private void startPage(String title,String subtitle) {
@@ -79,7 +79,7 @@ public class MainActivity extends Activity {
     private void addCard(LinearLayout parent,View child){ LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=11;parent.addView(child,p); }
     private Button action(String title,Runnable r) {
         Button b=new Button(this); b.setText(title); b.setAllCaps(false); b.setTextColor(Color.WHITE);
-        b.setTextSize(14); b.setBackground(shape(teal,16,0)); b.setPadding(12,5,12,5);
+        b.setTextSize(14); b.setTypeface(Typeface.DEFAULT,Typeface.BOLD); b.setMinHeight(48); b.setBackground(shape(teal,15,0)); b.setPadding(16,7,16,7); b.setElevation(2f);
         b.setOnClickListener(v->r.run()); return b;
     }
     private EditText field(String hint,boolean decimal) {
@@ -91,9 +91,10 @@ public class MainActivity extends Activity {
     private void backButton(){ addGap(page,8); page.addView(action("العودة إلى الرئيسية",()->showHome())); }
     private void showHome() {
         startPage("المختبر الكيميائي","منصة عملية لمختبرات مصانع المنظفات ومساحيق الغسيل");
-        LinearLayout hero=card(); hero.setBackground(shape(navy,24,0));
-        hero.addView(label("إدارة المختبر بثقة ودقة",20,Color.WHITE,true));
-        hero.addView(label("المواد الخام • الفحوصات • الحسابات • التجارب • السلامة • ضبط الجودة",13,Color.rgb(220,232,241),false));
+        LinearLayout hero=card(); hero.setBackground(shape(navy,26,0)); hero.setPadding(20,22,20,22); hero.setElevation(4f);
+        hero.addView(label("CHEMICAL LAB PRO",12,Color.rgb(103,220,211),true));
+        hero.addView(label("إدارة المختبر بدقة واحتراف",24,Color.WHITE,true));
+        hero.addView(label("منصة موحدة للمواد الخام والتحليل وضبط الجودة وتطوير التركيبات.",14,Color.rgb(220,232,241),false));
         addCard(page,hero);
         LinearLayout stats=card();
         stats.addView(label("سجل المختبر المحلي",16,navy,true));
