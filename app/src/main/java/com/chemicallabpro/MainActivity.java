@@ -114,6 +114,7 @@ public class MainActivity extends Activity {
           {"بنزوات الصوديوم","مادة حافظة ضمن مجال pH مناسب.","تقريباً 0.1–0.5% وفق النظام الحافظ.","تجنب الغبار؛ تحقق من الفعالية والحدود التنظيمية."}
         };
         for(String[] x:data){LinearLayout c=card();c.addView(label(x[0],17,navy,true));c.addView(label("الاستخدام: "+x[1],13,ink,false));c.addView(label("مجال استخدام استرشادي: "+x[2],13,teal,true));c.addView(label("السلامة: "+x[3],13,muted,false));addCard(page,c);}
+        page.addView(action("فتح دليل فحص المواد الخام",()->RawMaterialGuide.open(this)));
         backButton();
     }
     private void tests(){
