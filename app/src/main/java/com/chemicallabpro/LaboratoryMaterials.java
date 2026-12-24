@@ -64,12 +64,26 @@ public final class LaboratoryMaterials {
   for(String row:CHEM.split("\n")){String[] p=row.split("\\|",3);if(p.length==3&&p[0].equalsIgnoreCase(name.trim()))return p[col];}
   return "غير محدد بأمان من الاسم وحده؛ يلزم رقم CAS ودرجة المادة/شكل الإماهة أو SDS.";
  }
+ private static String casNumber(String name){
+  String n=name.trim().toLowerCase(Locale.ROOT);
+  if(n.equals("sodium hydroxide")) return "1310-73-2 (PubChem؛ طابقه مع SDS المورد)";
+  if(n.equals("sodium carbonate")) return "497-19-8 (PubChem؛ طابقه مع SDS المورد)";
+  if(n.equals("ethanol 96%")||n.equals("absolute ethanol")) return "64-17-5 للمكوّن الإيثانول فقط؛ ليس للمحلول ككل";
+  return "غير مثبت بعد؛ يلزم مطابقته مع SDS أو شهادة المورد.";
+ }
+ private static String verification(String name){
+  String formula=chemValue(name,1), mass=chemValue(name,2);
+  if(formula.startsWith("غير محدد")) return "الحالة: غير متحقق — الاسم غير كافٍ لتعيين هوية/صيغة/كتلة مولية.";
+  if(name.equalsIgnoreCase("Ethanol 96%")) return "الحالة: جزئي — بيانات الإيثانول النقي فقط؛ المحلول خليط وتختلف خواصه حسب التركيز.";
+  if(name.equalsIgnoreCase("Hydrochloric acid")||name.equalsIgnoreCase("Hydrofluoric acid")||name.equalsIgnoreCase("Hydrogen peroxide solution")||name.equalsIgnoreCase("Hydroiodic acid")||name.equalsIgnoreCase("Phosphoric acid")||name.equalsIgnoreCase("Nitric acid")||name.equalsIgnoreCase("Sulfuric acid")) return "الحالة: صيغة/كتلة للمادة النقية فقط؛ لا تمثل المحلول التجاري. يلزم التركيز وSDS.";
+  return "الحالة: صيغة وكتلة مولية مرجعيتان للاسم/الشكل المذكور؛ لم تُثبت مطابقة عبوة المخزون دون CAS وSDS.";
+ }
  private static String formula(String name){return chemValue(name,1);}
  private static String molarMass(String name){return chemValue(name,2);}
  public static void open(Activity a){
   LinearLayout root=new LinearLayout(a);root.setOrientation(1);root.setPadding(15,14,15,20);root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);root.setBackgroundColor(BG);
   TextView title=text(a,"مواد موجودة في المختبر",22,NAVY,true);root.addView(title);
-  root.addView(text(a,"فهرس المواد المستخرج من صفحات الجرد المصورة (OCH/001–198). اختر المادة لعرض المخاطر والتعامل والتخزين والطوارئ. البيانات الأولية لا تستبدل SDS الأصلية.",13,RED,true));
+  root.addView(text(a,"فهرس المواد OCH/001–198. البيانات المرجعية أولية وليست اعتماداً لهوية عبوة المخزون. رقم CAS والصيغة والتركيز وشكل الإماهة يجب مطابقتها مع SDS وشهادة التحليل لكل مورد.",13,RED,true));
   EditText search=new EditText(a);search.setSingleLine(true);search.setHint("ابحث باسم المادة أو رقم OCH");search.setTextSize(15);search.setGravity(Gravity.RIGHT);root.addView(search);
   TextView count=text(a,"",13,TEAL,true);root.addView(count);
   LinearLayout list=new LinearLayout(a);list.setOrientation(1);root.addView(list);
@@ -81,6 +95,8 @@ public final class LaboratoryMaterials {
     c.addView(text(a,it.code+"  |  "+it.name,16,NAVY,true));
     c.addView(text(a,"الصيغة الكيميائية: "+formula(it.name),13,TEAL,true));
     c.addView(text(a,"الكتلة المولية: "+molarMass(it.name)+" g/mol",13,TEAL,true));
+    c.addView(text(a,"رقم CAS: "+casNumber(it.name),12,INK,false));
+    c.addView(text(a,verification(it.name),12,RED,true));
     c.addView(text(a,hazard(it.name),13,RED,true));
     c.addView(text(a,"طريقة التعامل: "+handling(it.name),13,INK,false));
     c.addView(text(a,"التخزين: افصلها حسب التوافق الكيميائي، واحتفظ بالعبوة الأصلية والملصق. لا تخزن وفق الترتيب الأبجدي فقط.",12,TEAL,false));
