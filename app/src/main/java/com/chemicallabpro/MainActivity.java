@@ -3,8 +3,7 @@ package com.chemicallabpro;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
-import java.util.ArrayDeque;
-import android.os.Bundle;
+android.os.Bundle;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
@@ -32,6 +31,7 @@ public class MainActivity extends Activity {
     private float fontScale = 1.0f;
     private final Deque<PageSnapshot> pageHistory = new ArrayDeque<>();
     private boolean restoringPage = false;
+    private String displayedPageTitle = "";
 
     private static final class PageSnapshot {
         final View view; final String title;
@@ -43,25 +43,24 @@ public class MainActivity extends Activity {
             android.view.ViewGroup decor=(android.view.ViewGroup)getWindow().getDecorView();
             if (decor.getChildCount()>0) {
                 View previous=decor.getChildAt(0);
-                if (previous!=view) pageHistory.push(new PageSnapshot(previous,currentPageTitle));
+                if (previous!=view) pageHistory.push(new PageSnapshot(previous,displayedPageTitle));
             }
         }
         super.setContentView(view);
+        if (!restoringPage) displayedPageTitle=currentPageTitle;
     }
 
     private boolean navigateBack() {
         if (!pageHistory.isEmpty()) {
             PageSnapshot previous=pageHistory.pop();
             restoringPage=true;
-            try { currentPageTitle=previous.title; super.setContentView(previous.view); }
+            try { currentPageTitle=previous.title; displayedPageTitle=previous.title; super.setContentView(previous.view); }
             finally { restoringPage=false; }
             applyFontScale(getWindow().getDecorView());
             return true;
         }
         return false;
     }
-    private final ArrayDeque<View> pageHistory = new ArrayDeque<>();
-    private boolean restoringPage = false;
 
     @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
         if (fontScaleDetector != null) fontScaleDetector.onTouchEvent(event);
@@ -98,15 +97,6 @@ public class MainActivity extends Activity {
             android.view.ViewGroup group = (android.view.ViewGroup)view;
             for (int i = 0; i < group.getChildCount(); i++) applyFontScale(group.getChildAt(i));
         }
-    }
-
-    @Override public void setContentView(View view) {
-        if (!restoringPage) {
-            View old = findViewById(android.R.id.content).getChildCount() > 0
-                    ? ((android.view.ViewGroup)findViewById(android.R.id.content)).getChildAt(0) : null;
-            if (old != null && old != view) pageHistory.push(old);
-        }
-        super.setContentView(view);
     }
 
     @Override public void onBackPressed() {
