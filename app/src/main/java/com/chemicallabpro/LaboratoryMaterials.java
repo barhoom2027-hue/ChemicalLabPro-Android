@@ -68,6 +68,16 @@ public final class LaboratoryMaterials {
   String n=name.trim().toLowerCase(Locale.ROOT);
   if(n.equals("sodium hydroxide")) return "1310-73-2 (PubChem؛ طابقه مع SDS المورد)";
   if(n.equals("sodium carbonate")) return "497-19-8 (PubChem؛ طابقه مع SDS المورد)";
+  if(n.equals("potassium hydroxide")) return "1310-58-3 (PubChem؛ طابقه مع SDS المورد)";
+  if(n.equals("acetone")) return "67-64-1 (PubChem؛ طابقه مع SDS المورد)";
+  if(n.equals("acetic acid")) return "64-19-7 (PubChem؛ طابقه مع SDS المورد)";
+  if(n.equals("methanol")) return "67-56-1 (PubChem؛ طابقه مع SDS المورد)";
+  if(n.equals("hydrochloric acid")) return "7647-01-0 (PubChem؛ محلول HCl؛ طابق التركيز)";
+  if(n.equals("sulfuric acid")) return "7664-93-9 (PubChem؛ طابق التركيز)";
+  if(n.equals("nitric acid")) return "7697-37-2 (PubChem؛ طابق التركيز/نوع الحمض)";
+  if(n.equals("sodium chloride")) return "7647-14-5 (PubChem؛ طابقه مع SDS المورد)";
+  if(n.equals("sodium bicarbonate")) return "144-55-8 (PubChem؛ طابقه مع SDS المورد)";
+  if(n.equals("glycerol")||n.equals("glycerine")) return "56-81-5 (PubChem؛ طابقه مع SDS المورد)";
   if(n.equals("ethanol 96%")||n.equals("absolute ethanol")) return "64-17-5 للمكوّن الإيثانول فقط؛ ليس للمحلول ككل";
   return "غير مثبت بعد؛ يلزم مطابقته مع SDS أو شهادة المورد.";
  }
