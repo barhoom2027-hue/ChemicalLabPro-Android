@@ -144,6 +144,7 @@ public class MainActivity extends Activity {
         addCard(page,stats);
         String[][] modules={
             {"المواد الكيميائية","دليل المواد الخام وخصائصها واستخداماتها","chem"},
+            {"مواد موجودة في المختبر","فهرس المواد الفعلية وأرقام الجرد والمخاطر وطرق التعامل","inventory"},
             {"الفحوصات المخبرية","pH والكثافة واللزوجة والمادة الفعالة","tests"},
             {"الحاسبات الكيميائية","التخفيف والتركيز والنقاوة والمعايرة","calc"},
             {"التجارب والتركيبات","تسجيل التجارب والأوزان والنتائج","experiments"},
@@ -191,7 +192,7 @@ public class MainActivity extends Activity {
         addCard(page,footer);
     }
     private int moduleImage(String key) {
-        if(key.equals("chem")) return R.drawable.module_chemistry;
+        if(key.equals("inventory")) return R.drawable.module_records;\n        if(key.equals("chem")) return R.drawable.module_chemistry;
         if(key.equals("tests")) return R.drawable.module_testing;
         if(key.equals("calc")) return R.drawable.module_calculator;
         if(key.equals("experiments")) return R.drawable.module_experiment;
@@ -215,7 +216,7 @@ public class MainActivity extends Activity {
     }
 
     private void open(String key){
-        if(key.equals("chem"))chemicals(); else if(key.equals("tests"))tests(); else if(key.equals("calc"))calculators();
+        if(key.equals("inventory"))LaboratoryMaterials.open(this);\n        else if(key.equals("chem"))chemicals(); else if(key.equals("tests"))tests(); else if(key.equals("calc"))calculators();
         else if(key.equals("experiments"))experiments(); else if(key.equals("safety"))safety();
         else if(key.equals("risk"))SafetyRiskGuide.open(this);
         else if(key.equals("formulas"))FormulationLibrary.open(this);
