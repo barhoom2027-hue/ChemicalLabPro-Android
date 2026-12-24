@@ -172,10 +172,13 @@ public class MainActivity extends Activity {
             details.addView(label(m[1],13,muted,false));
             top.addView(details,new LinearLayout.LayoutParams(0,-2,1));
             tile.addView(top);
-            TextView watermark=label(moduleSymbol(m[2]),54,Color.rgb(199,221,225),true);
-            watermark.setGravity(Gravity.CENTER);
-            FrameLayout.LayoutParams wp=new FrameLayout.LayoutParams(78,78,Gravity.LEFT|Gravity.CENTER_VERTICAL);
-            tile.addView(watermark,wp);
+            ImageView artwork=new ImageView(this);
+            artwork.setImageResource(moduleImage(m[2]));
+            artwork.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            artwork.setAlpha(0.92f);
+            FrameLayout.LayoutParams wp=new FrameLayout.LayoutParams(92,92,Gravity.LEFT|Gravity.CENTER_VERTICAL);
+            wp.leftMargin=4;
+            tile.addView(artwork,wp);
             c.addView(tile,new LinearLayout.LayoutParams(-1,-2));
             addGap(c,10);
             c.addView(action("فتح القسم",()->open(m[2])));
@@ -187,6 +190,18 @@ public class MainActivity extends Activity {
         footer.addView(label("بياناتك محفوظة محلياً على هذا الجهاز.",12,Color.rgb(218,231,240),false));
         addCard(page,footer);
     }
+    private int moduleImage(String key) {
+        if(key.equals("chem")) return R.drawable.module_chemistry;
+        if(key.equals("tests")) return R.drawable.module_testing;
+        if(key.equals("calc")) return R.drawable.module_calculator;
+        if(key.equals("experiments")) return R.drawable.module_experiment;
+        if(key.equals("risk")) return R.drawable.module_safety;
+        if(key.equals("producttests")) return R.drawable.module_product;
+        if(key.equals("formulas")) return R.drawable.module_formula;
+        if(key.equals("qc")) return R.drawable.module_quality;
+        return R.drawable.module_records;
+    }
+
     private String moduleSymbol(String key) {
         if(key.equals("chem")) return "⚗";
         if(key.equals("tests")) return "⌕";
