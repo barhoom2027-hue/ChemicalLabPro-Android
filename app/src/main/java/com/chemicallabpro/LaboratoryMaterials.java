@@ -103,12 +103,13 @@ public final class LaboratoryMaterials {
    for(Item it:items){if(!q.isEmpty()&&!it.name.toLowerCase(Locale.ROOT).contains(q)&&!it.code.toLowerCase(Locale.ROOT).contains(q))continue;shown++;
     LinearLayout c=new LinearLayout(a);c.setOrientation(1);c.setPadding(12,11,12,11);GradientDrawable gd=new GradientDrawable();gd.setColor(Color.WHITE);gd.setCornerRadius(16);gd.setStroke(1,Color.rgb(220,229,236));c.setBackground(gd);
     c.addView(text(a,it.code+"  |  "+it.name,16,NAVY,true));
-    c.addView(text(a,"الصيغة الكيميائية: "+formula(it.name),13,TEAL,true));
-    c.addView(text(a,"الكتلة المولية: "+molarMass(it.name)+" g/mol",13,TEAL,true));
+    c.addView(text(a,"الصيغة الكيميائية (مرجعية): "+formula(it.name),13,TEAL,true));
+    c.addView(text(a,"الكتلة المولية المرجعية: "+molarMass(it.name)+" g/mol",13,TEAL,true));
     c.addView(text(a,"رقم CAS: "+casNumber(it.name),12,INK,false));
     c.addView(text(a,verification(it.name),12,RED,true));
-    c.addView(text(a,hazard(it.name),13,RED,true));
-    c.addView(text(a,"طريقة التعامل: "+handling(it.name),13,INK,false));
+    c.addView(text(a,"تصنيف مخاطر أولي غير معتمد: "+hazard(it.name),13,RED,true));
+    c.addView(text(a,"احتياطات أولية فقط: "+handling(it.name),13,INK,false));
+    c.addView(text(a,"حالة التحقق: غير مكتمل — رقم CAS ومصدر مرجعي خاص بهذه العبوة غير مثبتين. يلزم الرجوع إلى SDS للمورد قبل الاستخدام.",12,RED,true));
     c.addView(text(a,"التخزين: افصلها حسب التوافق الكيميائي، واحتفظ بالعبوة الأصلية والملصق. لا تخزن وفق الترتيب الأبجدي فقط.",12,TEAL,false));
     c.addView(text(a,"الطوارئ: العين/الجلد اغسل فوراً بماء جارٍ لمدة 15–20 دقيقة على الأقل واطلب المساعدة الطبية حسب SDS. الاستنشاق: انتقل لهواء نقي دون تعريض المنقذ للخطر. الانسكاب عالي الخطورة يُترك لفريق مختص.",12,INK,false));
     LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=9;list.addView(c,lp);
