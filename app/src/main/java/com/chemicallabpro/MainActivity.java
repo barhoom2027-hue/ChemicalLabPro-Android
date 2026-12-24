@@ -2,6 +2,8 @@ package com.chemicallabpro;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.DialogInterface;
+import java.util.ArrayDeque;
 import android.os.Bundle;
 import android.content.ContentValues;
 import android.database.Cursor;
@@ -26,6 +28,8 @@ public class MainActivity extends Activity {
     private String currentPageTitle = "";
     private ScaleGestureDetector fontScaleDetector;
     private float fontScale = 1.0f;
+    private final ArrayDeque<View> pageHistory = new ArrayDeque<>();
+    private boolean restoringPage = false;
 
     @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
         if (fontScaleDetector != null) fontScaleDetector.onTouchEvent(event);
@@ -62,6 +66,33 @@ public class MainActivity extends Activity {
             android.view.ViewGroup group = (android.view.ViewGroup)view;
             for (int i = 0; i < group.getChildCount(); i++) applyFontScale(group.getChildAt(i));
         }
+    }
+
+    @Override public void setContentView(View view) {
+        if (!restoringPage) {
+            View old = findViewById(android.R.id.content).getChildCount() > 0
+                    ? ((android.view.ViewGroup)findViewById(android.R.id.content)).getChildAt(0) : null;
+            if (old != null && old != view) pageHistory.push(old);
+        }
+        super.setContentView(view);
+    }
+
+    @Override public void onBackPressed() {
+        if (!pageHistory.isEmpty()) {
+            View previous = pageHistory.pop();
+            restoringPage = true;
+            super.setContentView(previous);
+            restoringPage = false;
+            applyFontScale(getWindow().getDecorView());
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("تأكيد الخروج")
+                .setMessage("هل تريد الخروج من تطبيق Chemical Lab Pro؟")
+                .setNegativeButton("إلغاء", (dialog, which) -> dialog.dismiss())
+                .setPositiveButton("خروج", (dialog, which) -> finish())
+                .setCancelable(true)
+                .show();
     }
 
     @Override public void onCreate(Bundle state) {
