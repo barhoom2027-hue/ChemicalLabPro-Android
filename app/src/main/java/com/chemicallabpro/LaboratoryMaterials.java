@@ -93,7 +93,8 @@ public final class LaboratoryMaterials {
  public static void open(Activity a){
   LinearLayout root=new LinearLayout(a);root.setOrientation(1);root.setPadding(15,14,15,20);root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);root.setBackgroundColor(BG);
   TextView title=text(a,"مواد موجودة في المختبر",22,NAVY,true);root.addView(title);
-  root.addView(text(a,"فهرس المواد OCH/001–198. البيانات المرجعية أولية وليست اعتماداً لهوية عبوة المخزون. رقم CAS والصيغة والتركيز وشكل الإماهة يجب مطابقتها مع SDS وشهادة التحليل لكل مورد.",13,RED,true));
+  root.addView(text(a,"فهرس المواد OCH/001–198. التحذيرات إرشادية عامة مبنية على اسم المادة فقط، ولا تشترط إدخال رقم CAS. تختلف شدة الخطر حسب التركيز والشكل الكيميائي وطريقة التعرض؛ راجع ملصق العبوة وSDS عند توفرهما.",13,RED,true));
+  root.addView(text(a,"دليل عام لتأثير التركيز: تركيز عالٍ = احتمال ضرر أكبر وحاجة إلى احتياطات مشددة؛ تركيز متوسط = احتياطات كاملة وتجنب الملامسة والاستنشاق؛ تركيز منخفض/مخفف = قد يقل الخطر لكنه لا يختفي. لا توجد حدود رقمية موحدة تنطبق على جميع المواد، والمساحيق والمواد الصلبة تُقيّم حسب نقاوتها وغبارها وشكلها.",13,INK,true));
   EditText search=new EditText(a);search.setSingleLine(true);search.setHint("ابحث باسم المادة أو رقم OCH");search.setTextSize(15);search.setGravity(Gravity.RIGHT);root.addView(search);
   TextView count=text(a,"",13,TEAL,true);root.addView(count);
   LinearLayout list=new LinearLayout(a);list.setOrientation(1);root.addView(list);
@@ -105,11 +106,11 @@ public final class LaboratoryMaterials {
     c.addView(text(a,it.code+"  |  "+it.name,16,NAVY,true));
     c.addView(text(a,"الصيغة الكيميائية (مرجعية): "+formula(it.name),13,TEAL,true));
     c.addView(text(a,"الكتلة المولية المرجعية: "+molarMass(it.name)+" g/mol",13,TEAL,true));
-    c.addView(text(a,"رقم CAS: "+casNumber(it.name),12,INK,false));
     c.addView(text(a,verification(it.name),12,RED,true));
-    c.addView(text(a,"تصنيف مخاطر أولي غير معتمد: "+hazard(it.name),13,RED,true));
+    c.addView(text(a,"تحذير عام حسب اسم المادة (تقديري وغير معتمد): "+hazard(it.name),13,RED,true));
+    c.addView(text(a,"تنبيه التركيز: إذا كانت المادة عالية التركيز أو مركزة فاعتبر مستوى التحذير أعلى وشدد الوقاية؛ عند التركيز المتوسط حافظ على الوقاية الكاملة؛ وعند التركيز المنخفض/المخفف لا تفترض انعدام الخطر. لا يمكن تحديد مستوى دقيق دون معرفة التركيز والشكل الكيميائي.",12,RED,true));
     c.addView(text(a,"احتياطات أولية فقط: "+handling(it.name),13,INK,false));
-    c.addView(text(a,"حالة التحقق: غير مكتمل — رقم CAS ومصدر مرجعي خاص بهذه العبوة غير مثبتين. يلزم الرجوع إلى SDS للمورد قبل الاستخدام.",12,RED,true));
+    c.addView(text(a,"ملاحظة: هذا التحذير مبني على الاسم الشائع فقط؛ قد تختلف المخاطر بين المحاليل والمواد الصلبة والدرجات التجارية. لا يُعد بديلاً عن SDS أو تقييم مسؤول السلامة.",12,RED,true));
     c.addView(text(a,"التخزين: افصلها حسب التوافق الكيميائي، واحتفظ بالعبوة الأصلية والملصق. لا تخزن وفق الترتيب الأبجدي فقط.",12,TEAL,false));
     c.addView(text(a,"الطوارئ: العين/الجلد اغسل فوراً بماء جارٍ لمدة 15–20 دقيقة على الأقل واطلب المساعدة الطبية حسب SDS. الاستنشاق: انتقل لهواء نقي دون تعريض المنقذ للخطر. الانسكاب عالي الخطورة يُترك لفريق مختص.",12,INK,false));
     LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=9;list.addView(c,lp);
